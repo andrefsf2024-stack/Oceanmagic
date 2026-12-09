@@ -55,6 +55,12 @@ if (process.env.DATABASE_URL) {
     return;
 }
 
+// SQLite usa um binário nativo compilado para o sistema local. Na Vercel
+// deve ser usada a base Postgres Neon; nunca tentar carregar o binário SQLite.
+if (process.env.VERCEL) {
+    throw new Error("DATABASE_URL não está definida. Liga uma base Neon Postgres ao projeto Vercel.");
+}
+
 const sqlite3 = require("sqlite3").verbose();
 
 const databasePath = path.resolve(process.env.DATABASE_PATH || path.join(__dirname, "oceanmagic.db"));
