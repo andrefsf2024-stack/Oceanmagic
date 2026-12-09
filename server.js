@@ -59,6 +59,10 @@ async function guardarImagemProduto(req, res, next) {
         if (req.file) req.file.url = "/imagens/" + req.file.filename;
         return next();
     }
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+        fs.unlink(req.file.path, () => {});
+        return res.status(503).json({ erro: "O armazenamento de imagens ainda não está configurado." });
+    }
     try {
         const { put } = require("@vercel/blob");
         const blob = await put(`produtos/${req.file.filename}`, fs.createReadStream(req.file.path), {
@@ -101,10 +105,6 @@ if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
 
 if (process.env.VERCEL && !process.env.DATABASE_URL) {
     throw new Error("Liga uma base de dados Neon e define DATABASE_URL no projeto Vercel.");
-}
-
-if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
-    throw new Error("Liga Vercel Blob e define BLOB_READ_WRITE_TOKEN no projeto Vercel.");
 }
 
 if (process.env.TRUST_PROXY === "true" || process.env.VERCEL) app.set("trust proxy", 1);
