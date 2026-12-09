@@ -26,6 +26,7 @@ if (process.env.DATABASE_URL) {
         )`
     ];
     const ready = schemas.reduce((chain, statement) => chain.then(() => sql.query(statement)), Promise.resolve());
+    ready.catch(error => console.error("Erro ao preparar a base de dados:", error));
 
     function executar(statement, params = []) {
         let index = 0;

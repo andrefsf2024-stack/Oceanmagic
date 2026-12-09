@@ -107,7 +107,7 @@ if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
     throw new Error("Liga Vercel Blob e define BLOB_READ_WRITE_TOKEN no projeto Vercel.");
 }
 
-if (process.env.TRUST_PROXY === "true") app.set("trust proxy", 1);
+if (process.env.TRUST_PROXY === "true" || process.env.VERCEL) app.set("trust proxy", 1);
 
 app.use(express.json({ limit: "1mb" }));
 
@@ -235,18 +235,18 @@ app.post("/registo", async (req, res) => {
                     `
                     INSERT INTO utilizadores
                     (
-                        nome.trim(),
-                        emailNormalizado,
-                        telefone.trim(),
+                        nome,
+                        email,
+                        telefone,
                         password,
                         tipo
                     )
                     VALUES (?, ?, ?, ?, ?)
                     `,
                     [
-                        nome,
-                        email,
-                        telefone,
+                        nome.trim(),
+                        emailNormalizado,
+                        telefone.trim(),
                         passwordHash,
                         "cliente"
                     ],
@@ -1137,7 +1137,7 @@ app.post(
                     const produtoBD =
                         produtosBD.find(
                             produto =>
-                                produto.id ===
+                                Number(produto.id) ===
                                 Number(
                                     produtoCarrinho.id
                                 )
@@ -1181,7 +1181,7 @@ app.post(
 
                     itens.push({
                         produtoId:
-                            produtoBD.id,
+                            Number(produtoBD.id),
                         quantidade:
                             quantidade,
                         preco:
